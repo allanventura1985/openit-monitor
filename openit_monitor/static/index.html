@@ -2,29 +2,41 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OpenIT Monitor</title><link rel="stylesheet" href="/static/style.css"><script src="/static/app.js" defer></script></head>
 <body>
-<header><div class="brand"><span class="logo">OI</span><div><strong>OpenIT Monitor</strong><small>Infrastructure monitoring</small></div></div><span class="local">LOCAL WORKSPACE · v0.1</span></header>
+<header><div class="brand"><span class="logo">OI</span><div><strong>OpenIT Monitor</strong><small>Infrastructure monitoring</small></div></div><span class="local">LOCAL WORKSPACE · v0.2.0</span></header>
 <main>
-  <section class="heading"><div><h1>Network overview</h1><p>Device reachability and recent status changes</p></div><button id="scan">Check now</button></section>
+  <section class="heading"><div><h1>Network overview</h1><p>Device reachability and recent status changes</p></div><div class="controls"><button id="sound" class="secondary" aria-pressed="false">Sound off</button><button id="scan">Check now</button></div></section>
   <div class="metrics">
     <article><small>Total devices</small><strong id="total">0</strong></article>
     <article><small><i class="dot online"></i> Online</small><strong id="online">0</strong></article>
     <article><small><i class="dot offline"></i> Unreachable</small><strong id="offline">0</strong></article>
     <article><small><i class="dot pending"></i> Pending / unknown</small><strong id="unknown">0</strong></article>
+    <article><small><i class="dot maintenance"></i> Maintenance</small><strong id="maintenance">0</strong></article>
   </div>
+  <section class="panel">
+    <div class="section-head"><h2>Device categories</h2><small>Select a category to filter</small></div>
+    <div id="categories" class="categories"></div>
+  </section>
   <section class="panel">
     <div class="section-head"><h2>Devices</h2><span id="refresh" role="status">Loading…</span></div>
     <form id="device-form">
       <label>Device name<input name="name" required maxlength="100" placeholder="Office router"></label>
       <label>IPv4 address<input name="address" required maxlength="45" placeholder="127.0.0.1"></label>
-      <label>Category<select name="category"><option>Router</option><option>Access point</option><option>Server</option><option>CCTV</option><option>Internet</option><option>Other</option></select></label>
+      <label>Category<select name="category" class="category-options"></select></label>
       <button type="submit">+ Add device</button>
     </form>
-    <div class="filters"><input id="search" placeholder="Search devices" aria-label="Search devices"><select id="filter" aria-label="Filter by status"><option value="">All statuses</option><option>online</option><option>offline</option><option>pending</option><option>unknown</option></select></div>
-    <div class="table-wrap"><table><thead><tr><th>Device</th><th>Category</th><th>Status</th><th>Latency</th><th>Last checked</th><th>Action</th></tr></thead><tbody id="devices"></tbody></table></div>
-    <p id="empty">Add a device to start monitoring. Only monitor devices you are authorized to check.</p>
+    <div class="toolbar"><div class="filters"><input id="search" placeholder="Search devices" aria-label="Search devices"><select id="filter" aria-label="Filter by status"><option value="">All statuses</option><option value="online">Online</option><option value="offline">Unreachable</option><option value="pending">Pending</option><option value="unknown">Unknown</option><option value="maintenance">Maintenance</option></select><select id="category-filter" aria-label="Filter by category"></select></div>
+    <div class="controls"><label>Check interval<select id="interval"><option value="5">5 sec</option><option value="10">10 sec</option><option value="30">30 sec</option><option value="60">60 sec</option></select></label><button class="secondary" id="import-open">Import CSV</button></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Device</th><th>Category</th><th>Status</th><th>Latency</th><th>Last checked</th><th>Actions</th></tr></thead><tbody id="devices"></tbody></table></div>
+    <p id="empty">Add a device to start monitoring. Only monitor authorized devices.</p>
     <div id="message" role="status"></div>
   </section>
+  <section class="panel">
+    <div class="section-head"><h2>Latency history</h2><label>Device<select id="history-device" aria-label="Device for latency history"><option value="">Choose a device</option></select></label></div>
+    <div class="chart-wrap"><canvas id="chart" role="img" aria-label="Latency history for selected device"></canvas></div><p id="history-info">Choose a device to view recorded response times.</p>
+  </section>
   <section class="panel"><div class="section-head"><h2>Recent status changes</h2><small>Most recent 100</small></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Device</th><th>New status</th></tr></thead><tbody id="events"></tbody></table></div><p id="no-events">No status changes recorded yet.</p></section>
-  <footer>Automatic checks every 30 seconds after each round. ICMP reachability does not guarantee that a service is healthy.</footer>
+  <footer>ICMP reachability does not guarantee that a service is healthy. A check interval begins after each round completes. Keep this local workspace private.</footer>
 </main>
+<dialog id="edit-dialog"><form id="edit-form" class="dialog-form"><h2>Edit device</h2><input type="hidden" name="id"><label>Device name<input name="name" required maxlength="100"></label><label>IPv4 address<input name="address" required maxlength="45"></label><label>Category<select name="category" class="category-options"></select></label><p>Changing the address resets latency history for this device.</p><div class="controls"><button type="button" class="secondary" id="edit-cancel">Cancel</button><button type="submit">Save changes</button></div><span class="dialog-error" id="edit-error" role="status"></span></form></dialog>
+<dialog id="import-dialog"><form id="import-form" class="dialog-form"><h2>Import devices</h2><p>CSV format: name,address,category. Import is all-or-nothing; duplicate addresses are rejected.</p><label>CSV file<input type="file" id="csv-file" accept=".csv,text/csv"></label><label>Or paste CSV<textarea id="csv-text" rows="7" maxlength="50000" placeholder="name,address,category&#10;Local PC,127.0.0.1,PC / Workstation"></textarea></label><button type="button" class="secondary" id="sample">Fill example</button><div class="controls"><button type="button" class="secondary" id="import-cancel">Cancel</button><button type="submit">Import devices</button></div><span id="import-error" class="dialog-error" role="status"></span></form></dialog>
 </body></html>

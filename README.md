@@ -2,18 +2,30 @@
 
 A free, local-first infrastructure reachability monitor for IT administrators, home labs and small businesses. OpenIT Monitor is an independent MIT-licensed project.
 
-## v0.1.0 — early preview
+## v0.2.0 — preview
 
-- Add or remove up to 100 IPv4 devices with network categories.
-- Automatic ICMP ping rounds, eight concurrent checks, with 30 seconds between rounds.
-- Dashboard with online, unreachable, pending and unknown totals, search and status filters.
-- Last checked time and measured ICMP latency when available.
-- SQLite persistence and recent status-change history (retained latest 5,000 changes).
+- Add, edit, pause or remove up to 100 authorized IPv4 devices.
+- Device category summaries and status/category/search filters, including PCs and printers.
+- Automatic ICMP checks (8 concurrent); choose 5, 10, 30 or 60 seconds between completed rounds. Default: 30 seconds.
+- Atomic CSV import: header `name,address,category`; duplicate addresses rejected.
+- Latency chart (latest 120 checks; stores up to 300 samples per device).
+- Optional browser sound when a previously online device becomes unreachable while the dashboard is open; enable with Sound off/on. Not a background notification.
+- Persistent SQLite device records, settings and last 5,000 status events.
 - Local browser interface; no cloud account or paid service required.
+
+## Upgrade from v0.1.0 (Windows)
+
+1. Stop the monitoring CMD server with Ctrl+C.
+2. Copy the existing `data` folder to a safe private backup location outside the repository.
+3. Extract the update archive in a temporary folder. Copy the included files and folders into the existing OpenIT Monitor installation folder; replace matching source files. **Do not overwrite, rename or delete `data` or `.venv`.**
+4. Double-click `Start_Monitor.bat` or start with the existing command below.
+5. Open/reload http://127.0.0.1:8000 (Ctrl+F5), confirm your devices and history remain and test the new features.
+
+The database is migrated automatically on startup. If you need to roll back, stop the server, restore the backup and use the previous source version. Keep real device data out of public commits.
 
 ## Quick start (Windows)
 
-Install Python 3.11 or newer. Download or clone this repository, then open PowerShell in its folder:
+Install Python 3.11 or newer. Download or clone this repository. You may double-click Start_Monitor.bat, or open PowerShell in its folder:
 
 ```powershell
 py -m venv .venv
@@ -35,7 +47,7 @@ python3 -m venv .venv
 
 ## Data and limitations
 
-The application creates `data/monitor.sqlite3` in the working directory by default. Stop the application before copying the database for backup. Deleting a device deletes its history. Set `OPENIT_DB` to use an alternative database path. Never commit real monitoring data.
+The application creates `data/monitor.sqlite3` in the working directory by default. Stop the application before copying the database for backup. Deleting a device deletes its history. Changing the IP address clears the device latency samples, but keeps recorded event labels. Events from v0.1 use the name and address stored at migration time. Set `OPENIT_DB` to use an alternative database path. Never commit real monitoring data.
 
 Only check devices you own or are authorized to monitor. An unreachable result means no usable ICMP echo reply, not necessarily that the device is down; firewalls may block ICMP. Missing ping tooling or known permission failures are shown as unknown. CCTV video, SNMP, disk, CPU, authentication and remote access are not implemented. This preview is intended for a single local operator. Do not expose it to the internet or a shared network. Run one worker only.
 
@@ -50,8 +62,8 @@ Tests use a temporary database and a simulated probe. Real device checks should 
 
 ## Roadmap
 
-- v0.2: device editing, check settings, and configurable retention
-- v0.3: downtime intervals and notifications
+- v0.2: device editing, check settings, maintenance, importing, latency history (implemented)
+- v0.3: downtime intervals, configurable retention and notification improvements
 - v0.4: report export
 - v0.5: optional service and server health monitoring
 - v1.0: stability and security review
