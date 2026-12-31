@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OpenIT Monitor</title><link rel="stylesheet" href="/static/style.css"><script src="/static/app.js" defer></script></head>
+<body>
+<header><div class="brand"><span class="logo">OI</span><div><strong>OpenIT Monitor</strong><small>Infrastructure monitoring</small></div></div><span class="local">LOCAL WORKSPACE · v0.1</span></header>
+<main>
+  <section class="heading"><div><h1>Network overview</h1><p>Device reachability and recent status changes</p></div><button id="scan">Check now</button></section>
+  <div class="metrics">
+    <article><small>Total devices</small><strong id="total">0</strong></article>
+    <article><small><i class="dot online"></i> Online</small><strong id="online">0</strong></article>
+    <article><small><i class="dot offline"></i> Unreachable</small><strong id="offline">0</strong></article>
+    <article><small><i class="dot pending"></i> Pending / unknown</small><strong id="unknown">0</strong></article>
+  </div>
+  <section class="panel">
+    <div class="section-head"><h2>Devices</h2><span id="refresh" role="status">Loading…</span></div>
+    <form id="device-form">
+      <label>Device name<input name="name" required maxlength="100" placeholder="Office router"></label>
+      <label>IPv4 address<input name="address" required maxlength="45" placeholder="127.0.0.1"></label>
+      <label>Category<select name="category"><option>Router</option><option>Access point</option><option>Server</option><option>CCTV</option><option>Internet</option><option>Other</option></select></label>
+      <button type="submit">+ Add device</button>
+    </form>
+    <div class="filters"><input id="search" placeholder="Search devices" aria-label="Search devices"><select id="filter" aria-label="Filter by status"><option value="">All statuses</option><option>online</option><option>offline</option><option>pending</option><option>unknown</option></select></div>
+    <div class="table-wrap"><table><thead><tr><th>Device</th><th>Category</th><th>Status</th><th>Latency</th><th>Last checked</th><th>Action</th></tr></thead><tbody id="devices"></tbody></table></div>
+    <p id="empty">Add a device to start monitoring. Only monitor devices you are authorized to check.</p>
+    <div id="message" role="status"></div>
+  </section>
+  <section class="panel"><div class="section-head"><h2>Recent status changes</h2><small>Most recent 100</small></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Device</th><th>New status</th></tr></thead><tbody id="events"></tbody></table></div><p id="no-events">No status changes recorded yet.</p></section>
+  <footer>Automatic checks every 30 seconds after each round. ICMP reachability does not guarantee that a service is healthy.</footer>
+</main>
+</body></html>
